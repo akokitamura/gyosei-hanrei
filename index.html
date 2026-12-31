@@ -1,0 +1,1446 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="憲法判例マスター" />
+  <title>行政書士 憲法判例マスター（全36判例）</title>
+  <style>
+    :root {
+      --primary: #1e40af;
+      --primary-light: #eff6ff;
+      --primary-dark: #1e3a8a;
+      --accent: #0f766e;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --ok: #16a34a;
+      --ok-bg: #dcfce7;
+      --warn: #d97706;
+      --warn-bg: #fef3c7;
+      --bad: #dc2626;
+      --bad-bg: #fee2e2;
+      --nav-h: 64px;
+      --header-h: 56px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-top: var(--header-h);
+      padding-bottom: calc(var(--nav-h) + 20px + env(safe-area-inset-bottom));
+      line-height: 1.55;
+    }
+
+    header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: var(--header-h);
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      z-index: 100;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+    }
+
+    header h1 {
+      font-size: 16px;
+      margin: 0;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .header-sub {
+      font-size: 11px;
+      opacity: 0.85;
+      background: rgba(255,255,255,0.18);
+      padding: 3px 8px;
+      border-radius: 99px;
+      font-weight: 600;
+    }
+
+    main {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 4px rgba(15,23,42,0.06);
+      border: 1px solid var(--border);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .stat-box {
+      background: var(--primary-light);
+      border-radius: 10px;
+      padding: 10px 6px;
+      text-align: center;
+    }
+
+    .stat-box.ok { background: var(--ok-bg); }
+    .stat-box.warn { background: var(--warn-bg); }
+    .stat-box.bad { background: var(--bad-bg); }
+
+    .stat-num {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+    .stat-box.ok .stat-num { color: var(--ok); }
+    .stat-box.warn .stat-num { color: var(--warn); }
+    .stat-box.bad .stat-num { color: var(--bad); }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .progress-bar {
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 99px;
+      overflow: hidden;
+      margin: 8px 0 4px;
+      display: flex;
+    }
+    .pb-ok { background: var(--ok); transition: width 0.3s; }
+    .pb-warn { background: var(--warn); transition: width 0.3s; }
+    .pb-bad { background: var(--bad); transition: width 0.3s; }
+
+    .chips {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .chips::-webkit-scrollbar { display: none; }
+
+    .chip {
+      flex: 0 0 auto;
+      padding: 6px 12px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.08s, opacity 0.15s;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--primary); color: #fff; width: 100%; }
+    .btn-outline { background: #fff; color: var(--primary); border: 1.5px solid var(--primary); width: 100%; }
+    .btn-sm { padding: 7px 12px; font-size: 12px; width: auto; }
+    .btn-danger { background: #fff; color: var(--bad); border: 1px solid #fecaca; width: 100%; font-size: 13px; padding: 10px; }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .btn-row-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .rate-btn {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      border-radius: 10px;
+      padding: 10px 6px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .rate-btn.ok { color: var(--ok); border-color: #86efac; background: var(--ok-bg); }
+    .rate-btn.warn { color: var(--warn); border-color: #fcd34d; background: var(--warn-bg); }
+    .rate-btn.bad { color: var(--bad); border-color: #fca5a5; background: var(--bad-bg); }
+    .rate-btn.selected { box-shadow: 0 0 0 2px currentColor; }
+
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--primary-light);
+      color: var(--primary);
+      margin-right: 4px;
+    }
+    .badge.concl-ok { background: #dcfce7; color: #166534; }
+    .badge.concl-ng { background: #fee2e2; color: #991b1b; }
+    .badge.concl-etc { background: #f3e8ff; color: #6b21a8; }
+
+    .flash-card {
+      min-height: 290px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .case-title {
+      font-size: 19px;
+      font-weight: 800;
+      margin: 8px 0 4px;
+      line-height: 1.35;
+    }
+
+    .case-date {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .section-box {
+      background: #f8fafc;
+      border-left: 4px solid var(--primary);
+      padding: 10px 12px;
+      border-radius: 0 8px 8px 0;
+      margin: 8px 0;
+      font-size: 14px;
+    }
+    .section-box.hanji {
+      border-left-color: var(--accent);
+      background: #f0fdfa;
+      font-size: 13.5px;
+    }
+    .section-box.trap {
+      border-left-color: var(--warn);
+      background: #fffbeb;
+      font-size: 13.5px;
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--muted);
+      margin-bottom: 3px;
+      letter-spacing: 0.04em;
+    }
+
+    .hidden { display: none !important; }
+
+    .quiz-stmt {
+      font-size: 15.5px;
+      font-weight: 700;
+      line-height: 1.6;
+      margin: 12px 0 16px;
+    }
+
+    .ox-btn {
+      padding: 16px;
+      font-size: 20px;
+      font-weight: 800;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: #fff;
+      cursor: pointer;
+    }
+    .ox-btn.o { color: var(--primary); border-color: #93c5fd; background: #eff6ff; }
+    .ox-btn.x { color: var(--bad); border-color: #fca5a5; background: #fef2f2; }
+
+    .result-banner {
+      padding: 12px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 16px;
+      text-align: center;
+      margin: 12px 0;
+    }
+    .result-banner.correct { background: var(--ok-bg); color: #166534; }
+    .result-banner.wrong { background: var(--bad-bg); color: #991b1b; }
+
+    .cloze-text {
+      font-size: 15px;
+      line-height: 1.85;
+      margin: 12px 0;
+    }
+    .blank {
+      display: inline-block;
+      min-width: 72px;
+      padding: 0 8px;
+      margin: 0 2px;
+      border-bottom: 2.5px solid var(--primary);
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      font-weight: 800;
+      border-radius: 4px 4px 0 0;
+      text-align: center;
+      cursor: pointer;
+    }
+    .blank.revealed {
+      background: #dcfce7;
+      border-bottom-color: var(--ok);
+      color: #166534;
+    }
+
+    .choice-btn {
+      width: 100%;
+      text-align: left;
+      padding: 12px 14px;
+      margin-bottom: 8px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .choice-btn.correct { background: var(--ok-bg); border-color: var(--ok); color: #166534; }
+    .choice-btn.wrong { background: var(--bad-bg); border-color: var(--bad); color: #991b1b; }
+
+    .search-input {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      font-size: 14px;
+      margin-bottom: 10px;
+      background: #fff;
+    }
+
+    .list-item {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+    .list-item-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .list-item-title {
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #cbd5e1;
+      flex: 0 0 auto;
+    }
+    .status-dot.ok { background: var(--ok); }
+    .status-dot.warn { background: var(--warn); }
+    .status-dot.bad { background: var(--bad); }
+
+    .list-detail {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+    }
+
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: calc(var(--nav-h) + env(safe-area-inset-bottom));
+      padding-bottom: env(safe-area-inset-bottom);
+      background: #fff;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      z-index: 100;
+    }
+
+    .nav-btn {
+      border: none;
+      background: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .nav-btn .ico { font-size: 19px; line-height: 1; }
+    .nav-btn.active { color: var(--primary); }
+
+    .empty-msg {
+      text-align: center;
+      color: var(--muted);
+      padding: 28px 16px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>行政書士 憲法判例マスター</h1>
+    <span class="header-sub" id="headerCount">全36判例</span>
+  </header>
+
+  <main>
+    <!-- ホーム -->
+    <section id="view-home" class="view active">
+      <div class="card">
+        <div style="font-size:13px;font-weight:700;color:var(--muted);">あなたの習得状況</div>
+        <div class="progress-bar">
+          <div class="pb-ok" id="pbOk" style="width:0%"></div>
+          <div class="pb-warn" id="pbWarn" style="width:0%"></div>
+          <div class="pb-bad" id="pbBad" style="width:0%"></div>
+        </div>
+        <div style="font-size:12px;color:var(--muted);text-align:right;" id="progressText">習得率 0%（0 / 36）</div>
+
+        <div class="stats-grid">
+          <div class="stat-box ok"><div class="stat-num" id="statOk">0</div><div class="stat-label">完璧</div></div>
+          <div class="stat-box warn"><div class="stat-num" id="statWarn">0</div><div class="stat-label">あやふや</div></div>
+          <div class="stat-box bad"><div class="stat-num" id="statBad">0</div><div class="stat-label">苦手</div></div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;font-size:13px;padding-top:6px;border-top:1px solid var(--border);">
+          <span>一問一答 正答率</span>
+          <strong id="quizAccText">- （0 / 0）</strong>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="font-size:15px;font-weight:800;margin-bottom:10px;">すぐ始める</div>
+        <button class="btn btn-primary" onclick="goTab('cards')">判例カードをめくる</button>
+        <div class="btn-row">
+          <button class="btn btn-outline" onclick="goTab('quiz')">○× 一問一答</button>
+          <button class="btn btn-outline" onclick="goTab('cloze')">キーワード穴埋め</button>
+        </div>
+        <button class="btn btn-outline" style="margin-top:8px;" onclick="startWeakQuiz()">苦手・間違いだけ復習</button>
+      </div>
+
+      <div class="card">
+        <div style="font-size:14px;font-weight:800;margin-bottom:6px;">収録分野（全36件）</div>
+        <div style="font-size:13px;color:var(--muted);line-height:1.8;">
+          ・総論・人権享有主体・私人間効力（5件）<br/>
+          ・包括的基本権・法の下の平等（5件）<br/>
+          ・精神的自由（12件）<br/>
+          ・経済的自由・人身の自由・社会権（7件）<br/>
+          ・統治機構・司法権（7件）
+        </div>
+      </div>
+
+      <button class="btn btn-danger" onclick="resetAll()">学習データをリセット</button>
+    </section>
+
+    <!-- カード -->
+    <section id="view-cards" class="view">
+      <div class="chips" id="cardCats"></div>
+      <div class="chips">
+        <button class="chip active" id="cardFilterAll" onclick="setCardStatusFilter('all')">すべて</button>
+        <button class="chip" id="cardFilterUn" onclick="setCardStatusFilter('unseen')">未習得・苦手</button>
+        <button class="chip" id="cardFilterWarn" onclick="setCardStatusFilter('warn')">あやふや</button>
+        <button class="chip" id="cardFilterOk" onclick="setCardStatusFilter('ok')">完璧</button>
+      </div>
+
+      <div id="cardContainer"></div>
+    </section>
+
+    <!-- 演習（一問一答） -->
+    <section id="view-quiz" class="view">
+      <div class="chips" id="quizCats"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <span style="font-size:12px;color:var(--muted);font-weight:700;" id="quizCounter">1 / 36</span>
+        <button class="btn btn-outline btn-sm" id="quizWrongOnlyBtn" onclick="toggleQuizWrongOnly()">間違いのみ：OFF</button>
+      </div>
+      <div id="quizContainer"></div>
+    </section>
+
+    <!-- 穴埋め -->
+    <section id="view-cloze" class="view">
+      <div class="chips" id="clozeCats"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <span style="font-size:12px;color:var(--muted);font-weight:700;" id="clozeCounter">1 / 36</span>
+        <span style="font-size:11px;color:var(--muted);">多肢選択式対策</span>
+      </div>
+      <div id="clozeContainer"></div>
+    </section>
+
+    <!-- 一覧 -->
+    <section id="view-list" class="view">
+      <input type="search" class="search-input" id="searchInput" placeholder="事件名・キーワード・論点で検索..." oninput="renderList()" />
+      <div class="chips" id="listCats"></div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:8px;" id="listCount">36件表示中</div>
+      <div id="listContainer"></div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="home" onclick="goTab('home')"><span class="ico">🏠</span>ホーム</button>
+    <button class="nav-btn" data-tab="cards" onclick="goTab('cards')"><span class="ico">🗂️</span>カード</button>
+    <button class="nav-btn" data-tab="quiz" onclick="goTab('quiz')"><span class="ico">⭕</span>演習</button>
+    <button class="nav-btn" data-tab="cloze" onclick="goTab('cloze')"><span class="ico">✍️</span>穴埋め</button>
+    <button class="nav-btn" data-tab="list" onclick="goTab('list')"><span class="ico">🔍</span>一覧</button>
+  </nav>
+
+  <script>
+    const CATS = ["すべて", "総論・主体", "平等・幸福", "精神的自由", "経済・社会権", "統治・司法"];
+
+    const CASES = [
+      {
+        id: 1, cat: "総論・主体",
+        title: "マクリーン事件",
+        date: "最大判昭53.10.4（憲法22条・21条）",
+        conclusion: "合憲（棄却）", conclType: "ok",
+        issue: "外国人に政治活動の自由は保障されるか。また、在留期間更新の許否に政治活動を考慮できるか。",
+        hanji: "基本的人権の保障は、権利の性質上日本国民のみをその対象としていると解されるものを除き、わが国に在留する外国人に対しても等しく及ぶ。しかし、外国人は在留の権利を保障されておらず、法務大臣には広範な裁量がある。",
+        point: "政治活動の自由は「わが国の政治的意思決定又はその実施に影響を及ぼす活動等」を除き外国人にも及ぶ。ただし在留更新は裁量の範囲内。",
+        quiz: "マクリーン事件では、外国人には政治活動の自由は一切保障されないとして、在留期間の更新を不許可とした処分は適法とされた。",
+        ans: false,
+        exp: "外国人にも「権利の性質上日本国民のみを対象とするものを除き」政治活動の自由は保障されます。ただし在留の権利はなく、更新不許可が適法とされました。",
+        cloze: "外国人の政治活動の自由は、わが国の[[政治的意思決定]]又はその実施に影響を及ぼす活動等を除き保障されるが、[[在留の権利]]までは保障されない。",
+        blank: "政治的意思決定",
+        choices: ["政治的意思決定", "行政処分の効力", "司法権の独立", "国際協調主義"]
+      },
+      {
+        id: 2, cat: "総論・主体",
+        title: "塩見訴訟",
+        date: "最判平1.3.2（憲法25条・14条）",
+        conclusion: "合憲", conclType: "ok",
+        issue: "障害福祉年金の支給対象を日本国民に限定する国籍条項は、憲法25条・14条に違反するか。",
+        hanji: "社会保障上の施策において在留外国人をどのように処遇するかについては、国は特別の条約の存しない限り、当該外国人の属する国との外交関係、変動する国際情勢等を考慮して政治的判断により決定できる。",
+        point: "社会権の保障において、限られた財源のもとで自国民を外国人より優先して扱うことにも合理的理由が認められる。",
+        quiz: "塩見訴訟において最高裁は、障害福祉年金の国籍条項は憲法25条及び14条に違反すると判示した。",
+        ans: false,
+        exp: "合憲と判断しました。社会保障施策での外国人の処遇には国の広い裁量が認められます。",
+        cloze: "社会保障上の施策において在留外国人をどのように処遇するかは、国の[[政治的判断]]により決定できる。",
+        blank: "政治的判断",
+        choices: ["政治的判断", "司法的審査", "厳格な基準", "国際法の原則"]
+      },
+      {
+        id: 3, cat: "総論・主体",
+        title: "八幡製鉄政治献金事件",
+        date: "最大判昭45.6.24（憲法3章）",
+        conclusion: "合憲（有効）", conclType: "ok",
+        issue: "会社（法人）にも政治的行為の自由が保障され、政治献金ができるか。",
+        hanji: "憲法第3章に定める国民の権利及び義務の各条項は、性質上可能なかぎり、内国の法人にも適用されるものと解すべきである。会社も政治的行為をなす自由を有する。",
+        point: "法人の政治献金は原則として自由（目的の範囲内）。税理士会（南九州税理士会事件）の強制徴収とは区別する。",
+        quiz: "八幡製鉄事件では、営利を目的とする会社であっても、性質上可能な限り憲法上の基本的人権が保障されるとした。",
+        ans: true,
+        exp: "その通りです。会社も社会的実在として政治的行為の自由を有し、政治献金は定款の目的の範囲内とされました。",
+        cloze: "憲法第3章の権利義務の各条項は、[[性質上可能なかぎり]]、内国の法人にも適用される。",
+        blank: "性質上可能なかぎり",
+        choices: ["性質上可能なかぎり", "法律の特別の規定があるとき", "営利目的に限って", "株主の全員一致により"]
+      },
+      {
+        id: 4, cat: "総論・主体",
+        title: "三菱樹脂事件",
+        date: "最大判昭48.12.12（憲法19条・14条）",
+        conclusion: "合憲（間接適用説）", conclType: "ok",
+        issue: "憲法の人権規定は私人間に直接適用されるか。また、企業の採用の自由と労働者の思想・良心の自由の関係。",
+        hanji: "憲法の自由権の規定は、国又は公共団体の統治行動に対して個人の自由を保護するものであり、直接私人相互の関係を規律するものではない。企業者は雇用の自由を有する。",
+        point: "間接適用説の代表判例。特定の思想・信条を理由に雇い入れを拒んでも、それだけでは違法とはならない。",
+        quiz: "三菱樹脂事件では、憲法19条や14条は私人相互間の法律関係にも直接適用されると判示した。",
+        ans: false,
+        exp: "直接適用ではなく「間接適用説」を採用しました。民法90条などの一般条項を通じて間接的に規律します。",
+        cloze: "憲法の自由権の規定は、私法上の[[一般条項]]の解釈を通じて、私人間の関係を間接的に規律する。",
+        blank: "一般条項",
+        choices: ["一般条項", "特別法", "行政指導", "条約"]
+      },
+      {
+        id: 5, cat: "総論・主体",
+        title: "昭和女子大事件",
+        date: "最判昭49.7.19（憲法23条・私人間効力）",
+        conclusion: "合憲", conclType: "ok",
+        issue: "私立大学が学則で学生の政治的活動を届出制・制限し、退学処分としたことは憲法違反か。",
+        hanji: "大学は国公立たると私立たるとを問わず、学生の教育と学術の研究を目的とする公共的な施設であり、その設置目的を達成するために必要な事項を学則等により一方的に制定し、これによって在学する学生を規律する包括的権能を有する。",
+        point: "退学処分は他の懲戒処分よりも重大なので、教育的見地からの配慮が必要だが、社会通念上合理性を欠かない限り有効。",
+        quiz: "昭和女子大事件では、私立大学の学則による学生の政治活動の制限について、憲法19条・21条に直接違反するとされた。",
+        ans: false,
+        exp: "私立大学には包括的権能があり、憲法の人権規定は私人間には直接適用されないとして退学処分を有効としました。",
+        cloze: "大学は、教育と研究の設置目的を達成するため、学則により学生を規律する[[包括的権能]]を有する。",
+        blank: "包括的権能",
+        choices: ["包括的権能", "絶対的裁量権", "司法審査権", "立法権"]
+      },
+      {
+        id: 6, cat: "平等・幸福",
+        title: "京都府学連事件",
+        date: "最大判昭44.12.24（憲法13条・肖像権）",
+        conclusion: "合憲", conclType: "ok",
+        issue: "警察官がデモ行進の参加者を無断で写真撮影することは、憲法13条に違反するか。",
+        hanji: "個人の私生活上の自由の一つとして、何人も、その承諾なしに、みだりにその容ぼう・姿態を撮影されない自由を有する。これには一定の要件のもとで警察官による撮影が許容される。",
+        point: "いわゆる「肖像権」という言葉自体は使っていないが、実質的に保障。許容3要件：①現に犯罪が行われ又は終わった直後、②証拠保全の必要性・緊急性、③一般的に許容される限度を超えない相当な方法。",
+        quiz: "京都府学連事件では、警察官による無断写真撮影は、いかなる場合であっても憲法13条に違反し許されないとされた。",
+        ans: false,
+        exp: "一定の厳格な要件（犯罪の現行性・緊急性・相当な方法）を満たす場合には許容されると判示しました。",
+        cloze: "何人も、その承諾なしに、みだりにその[[容ぼう・姿態]]を撮影されない自由を有する。",
+        blank: "容ぼう・姿態",
+        choices: ["容ぼう・姿態", "氏名・住所", "財産・収入", "思想・信条"]
+      },
+      {
+        id: 7, cat: "平等・幸福",
+        title: "尊属殺重罰規定違憲判決",
+        date: "最大判昭48.4.4（憲法14条1項）",
+        conclusion: "違憲", conclType: "ng",
+        issue: "旧刑法200条が尊属殺の法定刑を死刑または無期懲役のみとしていたことは憲法14条1項に違反するか。",
+        hanji: "尊属に対する尊重報恩は社会生活上の基本的道義であり、立法目的自体は不合理ではないが、法定刑を死刑又は無期懲役に限る加重の程度は著しく不合理であり、14条1項に違反する。",
+        point: "最高裁が戦後初めて法令を違憲とした歴史的判決。「立法目的は合理的だが、手段（加重の程度）が著しく不合理」。",
+        quiz: "尊属殺重罰規定違憲判決では、尊属を普通殺と区別して重く処罰する立法目的自体が違憲であるとされた。",
+        ans: false,
+        exp: "立法目的自体は不合理ではない（合憲）としましたが、法定刑が死刑・無期のみという「加重の程度」が著しく不合理で違憲とされました。",
+        cloze: "尊属殺重罰規定は、立法目的は合理的でも、法定刑の加重の程度が[[著しく不合理]]であるとして違憲とされた。",
+        blank: "著しく不合理",
+        choices: ["著しく不合理", "全くの違法", "公序良俗違反", "裁量権の濫用"]
+      },
+      {
+        id: 8, cat: "平等・幸福",
+        title: "サラリーマン税金訴訟",
+        date: "最大判昭60.3.27（憲法14条1項）",
+        conclusion: "合憲", conclType: "ok",
+        issue: "給与所得者に事業所得者のような必要経費の実額控除を認めず、給与所得控除のみとすることは14条1項に違反するか。",
+        hanji: "租税法の分野における所得の性質の違い等を理由とする取扱いの区別は、その立法目的が正当なものであり、かつ、当該立法において具体的に採用された区別の態様が右目的との関連で著しく不合理であることが明らかでない限り、合憲である。",
+        point: "租税立法には裁判所は広い立法裁量を認める（「著しく不合理であることが明らか」でない限り合憲）。",
+        quiz: "サラリーマン税金訴訟では、租税法規の合憲性は厳格な合理性の基準によって審査すべきとされた。",
+        ans: false,
+        exp: "租税分野は専門技術的・政策的判断が必要であり、「著しく不合理であることが明らかでない限り合憲」という緩やかな基準が採用されました。",
+        cloze: "租税法上の区別は、その態様が立法目的との関連で[[著しく不合理]]であることが明らかでない限り合憲である。",
+        blank: "著しく不合理",
+        choices: ["著しく不合理", "必要最小限度", "厳格に合理", "明白に危険"]
+      },
+      {
+        id: 9, cat: "平等・幸福",
+        title: "非嫡出子相続分違憲決定",
+        date: "最大決平25.9.4（憲法14条1項）",
+        conclusion: "違憲", conclType: "ng",
+        issue: "非嫡出子の法定相続分を嫡出子の2分の1としていた民法900条4号ただし書は憲法14条1項に違反するか。",
+        hanji: "子は自ら選択する余地のない事柄を理由として不利益を及ぼされてはならない。遅くとも平成13年7月当時においては、本件規定は合理的根拠を失っており、憲法14条1項に違反するに至っていた。",
+        point: "平成7年の合憲決定を変更した判例。法的安定性に配慮し、既に確定した遺産分割などへの遡及効は制限した。",
+        quiz: "平成25年決定は、非嫡出子の相続分を半分とする規定を違憲とし、既に確定している過去の遺産分割もすべて無効になるとした。",
+        ans: false,
+        exp: "違憲としましたが、法的安定性を考慮し、既に確定した遺産分割などの効力には影響を及ぼさないとしました。",
+        cloze: "子は自ら[[選択する余地のない事柄]]を理由として、その後の人生に不利益を及ぼされてはならない。",
+        blank: "選択する余地のない事柄",
+        choices: ["選択する余地のない事柄", "法律上の手続", "両親の合意", "社会通念上の慣習"]
+      },
+      {
+        id: 10, cat: "平等・幸福",
+        title: "国籍法違憲判決",
+        date: "最大判平20.6.4（憲法14条1項）",
+        conclusion: "違憲", conclType: "ng",
+        issue: "日本人の父と外国人の母の間の婚外子が、生後に認知されても父母が婚姻（準正）しなければ日本国籍を取得できない規定は違憲か。",
+        hanji: "日本国籍の取得に関し、認知された子について父母の婚姻の有無により区別を設けることは、今日では立法目的との間に合理的関連性が認められず、憲法14条1項に違反する。",
+        point: "「父母の婚姻」という子には左右できない事情で国籍取得を区別することが不合理とされた。",
+        quiz: "国籍法違憲判決では、父母の婚姻を要件とする部分は、立法目的自体が不合理であるとして違憲とされた。",
+        ans: false,
+        exp: "「わが国との密接な結びつき」という立法目的自体は合理的ですが、婚姻要件との間の「合理的関連性」が失われたとして違憲としました。",
+        cloze: "生後認知された子に父母の婚姻を要件とすることは、立法目的との間に[[合理的関連性]]が認められず違憲である。",
+        blank: "合理的関連性",
+        choices: ["合理的関連性", "法的安定性", "公益的必要性", "歴史的妥当性"]
+      },
+      {
+        id: 11, cat: "精神的自由",
+        title: "謝罪広告事件",
+        date: "最大判昭31.7.4（憲法19条）",
+        conclusion: "合憲", conclType: "ok",
+        issue: "名誉毀損の原状回復として裁判所が謝罪広告の掲載を命じることは、憲法19条（良心の自由）に違反するか。",
+        hanji: "単に事態の真相を告白し陳謝の意を表明するにとどまる程度のものは、これを強制執行しても被告人の人格を無視し著しくその名誉を毀損するものではなく、良心の自由を侵害しない。",
+        point: "「屈辱的・屈従的」なものでなく、単なる真相告白と陳謝にとどまれば19条に違反しない。",
+        quiz: "謝罪広告事件では、裁判所が謝罪広告の掲載を命じることは、たとえ単なる陳謝にとどまるものであっても憲法19条に違反するとされた。",
+        ans: false,
+        exp: "単なる事態の真相告白と陳謝の意を表明する程度であれば、良心の自由を侵害せず合憲とされました。",
+        cloze: "単に事態の真相を告白し[[陳謝の意]]を表明するにとどまる謝罪広告は、憲法19条に違反しない。",
+        blank: "陳謝の意",
+        choices: ["陳謝の意", "宗教的信仰", "政治的意見", "学問的見解"]
+      },
+      {
+        id: 12, cat: "精神的自由",
+        title: "津地鎮祭訴訟",
+        date: "最大判昭52.7.13（憲法20条3項）",
+        conclusion: "合憲", conclType: "ok",
+        issue: "市が体育館の起工式で神式の地鎮祭を行い公金を支出したことは、政教分離原則（20条3項）に違反するか。",
+        hanji: "政教分離原則は国家が宗教とのかかわり合いを持つことを全く許さないものではなく、行為の目的が宗教的意義をもち、その効果が宗教に対する援助、助長、促進又は圧迫、干渉等になるような行為であるか否かによって判断する。",
+        point: "「目的効果基準」を確立した超重要判例。地鎮祭は世俗的な習俗として合憲とされた。",
+        quiz: "津地鎮祭訴訟では、国家と宗教との関わり合いは一切許されないという厳格な完全分離説が採用された。",
+        ans: false,
+        exp: "国家と宗教の関わり合いは「相当とされる限度」を超えない限り許されるとし、目的効果基準を採用しました。",
+        cloze: "政教分離違反か否かは、行為の[[目的が宗教的意義]]をもち、その効果が宗教への援助等になるかで判断する。",
+        blank: "目的が宗教的意義",
+        choices: ["目的が宗教的意義", "費用が公金支出", "主催者が自治体", "参列者が公務員"]
+      },
+      {
+        id: 13, cat: "精神的自由",
+        title: "愛媛玉串料訴訟",
+        date: "最大判平9.4.2（憲法20条3項・89条）",
+        conclusion: "違憲", conclType: "ng",
+        issue: "県知事が靖国神社・護国神社の例大祭に公費から玉串料等を支出したことは政教分離原則に違反するか。",
+        hanji: "一般人がこれをみた場合、県が特定の宗教団体を特別に支援しているとの印象を免れない。目的効果基準に照らし、宗教的活動にあたり、憲法20条3項及び89条に違反する。",
+        point: "津地鎮祭訴訟と同じ「目的効果基準」を使いつつ、特定宗教への特別な関わり合いがあるとして違憲と判断した。",
+        quiz: "愛媛玉串料訴訟では、公費による玉串料の支出は社会的儀礼にすぎず、憲法20条3項に違反しないとされた。",
+        ans: false,
+        exp: "地鎮祭のような一般的習俗ではなく、特定宗教への特別な関わり合いだとして違憲と判断しました。",
+        cloze: "愛媛玉串料訴訟では、[[目的効果基準]]に照らして公費支出が宗教的活動にあたり違憲とされた。",
+        blank: "目的効果基準",
+        choices: ["目的効果基準", "明白かつ現在の危険", "二重の基準", "厳格な審査基準"]
+      },
+      {
+        id: 14, cat: "精神的自由",
+        title: "砂川政教分離訴訟（空知太神社）",
+        date: "最大判平22.1.20（憲法89条・20条1項）",
+        conclusion: "違憲", conclType: "ng",
+        issue: "市が市有地を神社施設の敷地として無償で提供し続けていることは、政教分離原則に違反するか。",
+        hanji: "市有地を神社施設のために無償で提供し続けることは、社会通念に照らして総合的に判断すると、市と特定宗教とのかかわり合いが相当とされる限度を超えるものであり、憲法89条・20条1項後段に違反する。",
+        point: "目的効果基準を明示的には使わず、「社会通念に照らして総合的に判断」して違憲とした（総合考慮論）。",
+        quiz: "砂川政教分離訴訟（空知太神社事件）では、市有地の無償提供は地域コミュニティの便宜であり合憲とされた。",
+        ans: false,
+        exp: "総合的に判断した結果、市と特定宗教との関わり合いが相当とされる限度を超えるとして違憲とされました。",
+        cloze: "砂川政教分離訴訟では、[[社会通念に照らして]]総合的に判断し、市有地の無償提供を違憲とした。",
+        blank: "社会通念に照らして",
+        choices: ["社会通念に照らして", "目的効果基準のみで", "歴史的沿革のみで", "議会の過半数で"]
+      },
+      {
+        id: 15, cat: "精神的自由",
+        title: "博多駅テレビフィルム提出命令事件",
+        date: "最大決昭44.11.26（憲法21条）",
+        conclusion: "合憲（命令維持）", conclType: "ok",
+        issue: "報道機関が取材で撮影したフィルムについて、裁判所が刑事事件の証拠として提出を命じることは憲法21条に違反するか。",
+        hanji: "報道の自由は表現の自由の保障の下にあり、取材の自由も憲法21条の精神に照らし十分尊重に値する。しかし公正な刑事裁判の実現のためには、一定の制限を受けることもやむを得ない。",
+        point: "「取材の自由」は21条で「保障」ではなく「精神に照らし十分尊重に値する」と表現される点がひっかけ定番。",
+        quiz: "博多駅事件では、取材の自由は憲法21条によって直接かつ絶対的に保障されていると判示した。",
+        ans: false,
+        exp: "「報道の自由」は21条の保障の下にありますが、「取材の自由」は「憲法21条の精神に照らし十分尊重に値する」とされました。",
+        cloze: "報道のための[[取材の自由]]は、憲法21条の精神に照らし、十分尊重に値する。",
+        blank: "取材の自由",
+        choices: ["取材の自由", "検閲の禁止", "知る権利", "通信の秘密"]
+      },
+      {
+        id: 16, cat: "精神的自由",
+        title: "北方ジャーナル事件",
+        date: "最大判昭61.6.11（憲法21条2項）",
+        conclusion: "合憲（差止め可）", conclType: "ok",
+        issue: "名誉毀損の恐れがある出版物について、裁判所が仮処分で事前差止めを命じることは「検閲」にあたるか。",
+        hanji: "検閲とは行政権が主体となって行うものであり、裁判所による事前差止めは検閲にはあたらない。もっとも、原則として許されず、真実でないこと等が明白で重大な回復困難な損害のおそれがある場合に限り例外的に許される。",
+        point: "裁判所が行うので「検閲」ではない。ただし事前抑制として厳格な要件（真実でないことが明白など）が必要。",
+        quiz: "北方ジャーナル事件では、裁判所による出版物の事前差止めは憲法21条2項の禁止する検閲にあたると判示した。",
+        ans: false,
+        exp: "検閲の主体は「行政権」に限られるため、司法権（裁判所）による事前差止めは検閲にあたりません。",
+        cloze: "憲法21条2項の「検閲」とは、[[行政権]]が主体となって、思想内容等の表現物を発表前に審査するものである。",
+        blank: "行政権",
+        choices: ["行政権", "司法権", "立法権", "公権力全般"]
+      },
+      {
+        id: 17, cat: "精神的自由",
+        title: "泉佐野市民会館事件",
+        date: "最判平7.3.7（憲法21条）",
+        conclusion: "合憲（不許可適法）", conclType: "ok",
+        issue: "集会の自由と、市が市民会館の使用を「公の秩序を乱すおそれ」を理由に不許可にすることの合憲性。",
+        hanji: "集会の自由を制限できるのは、人の生命、身体又は財産が侵害され、公共の安全が損なわれる危険を回避するため、他に手段がない場合であって、その危険が明らかな差し迫ったもの（明白かつ現在の危険）であるときに限られる。",
+        point: "単なる抽象的なおそれでは足りず、「明らかな差し迫った危険」が必要。本件では具体的危険があり不許可は適法。",
+        quiz: "泉佐野市民会館事件では、集会を不許可にできるのは、単なる混乱が生じる抽象的なおそれがあれば足りるとされた。",
+        ans: false,
+        exp: "人の生命・身体・財産が侵害される「明らかな差し迫った危険」が具体的に予見されることが必要です。",
+        cloze: "公の施設の利用を拒めるのは、生命・身体等に[[明らかな差し迫った危険]]が具体的に予見される場合に限られる。",
+        blank: "明らかな差し迫った危険",
+        choices: ["明らかな差し迫った危険", "抽象的な不穏の空気", "近隣住民の反対意見", "議会の決議"]
+      },
+      {
+        id: 18, cat: "精神的自由",
+        title: "猿払事件",
+        date: "最大判昭49.11.6（憲法21条）",
+        conclusion: "合憲（有罪）", conclType: "ok",
+        issue: "国家公務員の政治的行為（ポスター掲示など）を罰則付きで一律に禁止する規定は、憲法21条に違反するか。",
+        hanji: "公務員の政治的中立性を損なうおそれがある行動類型を禁止することは、国民全体の共同利益を擁護するため合理的でやむを得ない限度にとどまるものであり、憲法21条に違反しない。",
+        point: "「猿払基準」（①目的の正当性、②目的と手段の合理的関連性、③利益の均衡）で合憲と判断した。",
+        quiz: "猿払事件では、非管理職の現業公務員が勤務時間外に政治的ポスターを掲示した行為への処罰は違憲とされた。",
+        ans: false,
+        exp: "公務員の政治的中立性を保つためとして、一律の禁止と罰則を合憲（有罪）としました。",
+        cloze: "猿払事件では、公務員の[[政治的中立性]]を損なうおそれのある行為の禁止は合理的でやむを得ないとした。",
+        blank: "政治的中立性",
+        choices: ["政治的中立性", "労働基本権", "学問の自由", "経済的効率性"]
+      },
+      {
+        id: 19, cat: "精神的自由",
+        title: "堀越事件",
+        date: "最判平24.12.7（憲法21条）",
+        conclusion: "合憲（無罪）", conclType: "ok",
+        issue: "非管理職の国家公務員が休日に自宅等で政党機関紙を配布した行為が、国公法の罰則対象となるか。",
+        hanji: "国公法が禁止する政治的行為とは、公務員の職務の遂行の政治的中立性を損なうおそれが実質的に認められるものに限定される。本件配布行為は実質的にそのおそれがなく、構成要件に該当しない。",
+        point: "法律自体は合憲としつつ、適用を限定解釈して「無罪」とした重要判例。猿払事件との対比で超頻出。",
+        quiz: "堀越事件において最高裁は、国家公務員の政治的行為を禁止する国公法の規定自体を違憲とした。",
+        ans: false,
+        exp: "規定自体は合憲としたうえで、実質的に政治的中立性を損なうおそれがある行為に限定解釈し、本件は「無罪」としました。",
+        cloze: "堀越事件では、職務遂行の政治的中立性を損なうおそれが[[実質的に認められる]]行為に限定解釈して無罪とした。",
+        blank: "実質的に認められる",
+        choices: ["実質的に認められる", "抽象的に推測される", "僅かでも存在する", "世論が反対する"]
+      },
+      {
+        id: 20, cat: "精神的自由",
+        title: "徳島市公安条例事件",
+        date: "最大判昭50.9.10（憲法31条・94条）",
+        conclusion: "合憲", conclType: "ok",
+        issue: "条例の「交通秩序を維持すること」という規定が不明確で憲法31条に違反しないか。また法律（道交法）との矛盾はないか。",
+        hanji: "通常の判断能力を有する一般人の理解において、具体的場合に当該行為がその適用を受けるものかどうかの判断を可能ならしめる基準が読み取れるときは、不明確とはいえない。また、法律と条例が対象・目的を異にする場合は矛盾しない。",
+        point: "「明確性の原則」の判断基準と、法律と条例の抵触（いわゆる上乗せ・横出し）の重要判例。",
+        quiz: "徳島市公安条例事件では、法律に規定がある事項については、地方公共団体は条例で一切規制できないとした。",
+        ans: false,
+        exp: "法律と条例の目的・効果が異なれば矛盾抵触せず、国の法令と異なる規制も認められるとしました。",
+        cloze: "刑罰法規が明確か否かは、通常の判断能力を有する[[一般人の理解]]において判断できる基準があるかで決まる。",
+        blank: "一般人の理解",
+        choices: ["一般人の理解", "法律専門家の解釈", "裁判官の裁量", "警察官の判断"]
+      },
+      {
+        id: 21, cat: "精神的自由",
+        title: "税関検査事件",
+        date: "最大判昭59.12.12（憲法21条2項）",
+        conclusion: "合憲", conclType: "ok",
+        issue: "輸入されようとするポルノ雑誌等を税関で検査し輸入を禁ずることは、憲法21条2項の「検閲」にあたるか。",
+        hanji: "検閲とは、行政権が主体となって、思想内容等の表現物を対象とし、その全部又は一部の発表の禁止を目的として、対象とされる一定の表現物につき網羅的一般的に、発表前にその内容を審査した上、不適当と認めるものの発表を禁止することをいう。税関検査は既に外国で発表済みのものなので検閲にあたらない。",
+        point: "「検閲」の定義がそのまま試験に出る超重要判例。税関検査は「発表前」ではないため検閲にあたらない。",
+        quiz: "税関検査事件では、税関による輸入禁制品の検査は発表前の審査にあたるため、検閲にあたり違憲とされた。",
+        ans: false,
+        exp: "既に外国で発表済みの表現物を対象とするものなので「発表前」の審査ではなく、検閲にあたらないとされました。",
+        cloze: "税関検査は、既に国外で[[発表済み]]の表現物を対象とするため、憲法21条2項の検閲にはあたらない。",
+        blank: "発表済み",
+        choices: ["発表済み", "翻訳済み", "輸入済み", "認可済み"]
+      },
+      {
+        id: 22, cat: "精神的自由",
+        title: "教科書検定事件",
+        date: "最判平5.3.16（第一次家永訴訟）",
+        conclusion: "合憲", conclType: "ok",
+        issue: "文部大臣による教科書検定は、憲法21条2項の「検閲」または23条（学問の自由）に違反するか。",
+        hanji: "教科書検定は、不合格となっても一般図書として発行すること自体は妨げられないから、発表を禁止するものではなく、憲法21条2項の検閲にはあたらない。",
+        point: "「一般図書として発行できる」ことが、検閲にあたらない決め手。",
+        quiz: "教科書検定事件では、検定に不合格となると出版が一切禁止されるため、検閲にあたるとされた。",
+        ans: false,
+        exp: "不合格になっても一般図書として発行できるため「発表の禁止」にあたらず、検閲ではないとされました。",
+        cloze: "教科書検定は、不合格となっても[[一般図書]]として発行できるため、憲法上の検閲にはあたらない。",
+        blank: "一般図書",
+        choices: ["一般図書", "専門論文", "副教材", "電子書籍"]
+      },
+      {
+        id: 23, cat: "経済・社会権",
+        title: "小売市場距離制限事件",
+        date: "最大判昭47.11.22（憲法22条1項）",
+        conclusion: "合憲", conclType: "ok",
+        issue: "小売市場の開設に距離制限を設ける小売商業調整特別措置法は、職業選択の自由に違反するか。",
+        hanji: "積極的・社会経済政策的規制（積極目的規制）については、立法府の裁量を尊重し、その措置が著しく不合理であることが明白である場合に限って違憲とすべきである。",
+        point: "経済的自由の規制を「積極目的規制（明白の原則）」と「消極目的規制（厳格な合理性の基準）」に分ける二分論を確立。",
+        quiz: "小売市場距離制限事件では、中小企業を保護するための積極目的規制について、厳格な合理性の基準が採用された。",
+        ans: false,
+        exp: "積極目的規制については「著しく不合理であることが明白である場合」に限って違憲とする「明白の原則」が採用されました。",
+        cloze: "小売市場の距離制限のような[[積極目的規制]]では、著しく不合理であることが明白な場合に限り違憲となる。",
+        blank: "積極目的規制",
+        choices: ["積極目的規制", "消極目的規制", "内容規制", "事前規制"]
+      },
+      {
+        id: 24, cat: "経済・社会権",
+        title: "薬事法距離制限違憲判決",
+        date: "最大判昭50.4.30（憲法22条1項）",
+        conclusion: "違憲", conclType: "ng",
+        issue: "薬局の開設許可に距離制限（適正配置規制）を設けていた薬事法の規定は、職業選択の自由に違反するか。",
+        hanji: "不良医薬品の供給防止という国民の生命・健康に対する危険を防止するための規制（消極目的規制）については、より緩やかな制限である他の手段によってはその目的を十分に達成できないことを要する。",
+        point: "「薬事法は違憲、小売市場は合憲」とセットで暗記する最重要判例。消極目的規制。",
+        quiz: "薬事法距離制限事件では、薬局の適正配置規制は不良医薬品の供給防止という目的に対し必要最小限度であり合憲とされた。",
+        ans: false,
+        exp: "より緩やかな他の規制手段（調剤時のチェックなど）で目的を達成できるため、距離制限は必要性と合理性を欠き違憲とされました。",
+        cloze: "薬事法の距離制限は、国民の生命・健康に対する危険防止という[[消極目的規制]]であり、憲法22条1項に違反する。",
+        blank: "消極目的規制",
+        choices: ["消極目的規制", "積極目的規制", "社会政策規制", "財政目的規制"]
+      },
+      {
+        id: 25, cat: "経済・社会権",
+        title: "森林法共有林分割制限違憲判決",
+        date: "最大判昭62.4.22（憲法29条2項）",
+        conclusion: "違憲", conclType: "ng",
+        issue: "持分価額2分の1以下の共有者による共有林の分割請求を制限する森林法の規定は、財産権（29条2項）に違反するか。",
+        hanji: "森林の細分化を防止するという立法目的自体は合理的であるが、分割請求を制限しても目的達成に役立たず、規制の必要性と合理性が否定される。",
+        point: "財産権の制限に対する違憲判決の代表格。目的は合憲だが、手段との合理的関連性が否定された。",
+        quiz: "森林法違憲判決では、森林の細分化を防止し経営を安定させるという立法目的自体が不合理であるとして違憲とされた。",
+        ans: false,
+        exp: "立法目的自体は合憲としつつ、分割請求の制限という「手段」に合理性・必要性がないとして違憲としました。",
+        cloze: "森林法の分割制限規定は、共有者の持分の[[分割請求]]を不当に制限し、憲法29条2項に違反する。",
+        blank: "分割請求",
+        choices: ["分割請求", "譲渡担保", "相続放棄", "抵当権設定"]
+      },
+      {
+        id: 26, cat: "経済・社会権",
+        title: "奈良県ため池条例事件",
+        date: "最大判昭38.6.26（憲法29条2項・3項）",
+        conclusion: "合憲（補償不要）", conclType: "ok",
+        issue: "災害防止のため、ため池の堤とう（堤防）への農作物植栽を条例で禁止した場合、損失補償は必要か。",
+        hanji: "堤とうの使用制限は、災害を防止し公共の福祉を保持するうえで社会生活上やむを得ないものであり、財産権に内在する社会的制約として受忍すべきであるから、損失補償を要しない。",
+        point: "「財産権に内在する制約」なので、条例による制限であっても29条3項の損失補償は不要。",
+        quiz: "奈良県ため池条例事件では、堤防への農作物の植栽を禁止することは特別な犠牲にあたり、損失補償が必要とされた。",
+        ans: false,
+        exp: "災害防止のための「内在的制約」であり、受忍すべき限度内なので損失補償は不要とされました。",
+        cloze: "災害防止のため池の使用制限は、財産権に[[内在する社会的制約]]として受忍すべきであり損失補償は不要である。",
+        blank: "内在する社会的制約",
+        choices: ["内在する社会的制約", "特別な犠牲", "公用収用", "国家賠償責任"]
+      },
+      {
+        id: 27, cat: "経済・社会権",
+        title: "成田新法事件",
+        date: "最大判平4.7.1（憲法31条）",
+        conclusion: "合憲", conclType: "ok",
+        issue: "憲法31条（法定手続の保障）は、刑事手続だけでなく行政手続にも適用または準用されるか。",
+        hanji: "憲法31条の定める法定手続の保障は、直接には刑事手続に関するものであるが、行政手続であっても、それが刑事手続ではないとの理由のみで、そのすべてが当然に同条の保障の枠外にあると判断することは相当ではない。",
+        point: "行政手続には「常に」告知・弁解・防御の機会が必要なわけではなく、諸般の事情を総合較量して決する。",
+        quiz: "成田新法事件では、行政手続には憲法31条の保障は一切及ばず、告知・聴聞の機会は不要であると判示した。",
+        ans: false,
+        exp: "行政手続であっても「刑事手続ではないとの理由のみで当然に枠外にある」とはいえないとし、事情を総合較量するとしました。",
+        cloze: "行政手続であっても、[[刑事手続ではない]]との理由のみで当然に憲法31条の保障の枠外にあるとはいえない。",
+        blank: "刑事手続ではない",
+        choices: ["刑事手続ではない", "緊急性が高い", "公益性が強い", "裁量処分である"]
+      },
+      {
+        id: 28, cat: "経済・社会権",
+        title: "朝日訴訟",
+        date: "最大判昭42.5.24（憲法25条）",
+        conclusion: "合憲（訴訟終了）", conclType: "ok",
+        issue: "生活保護基準の低さが憲法25条（生存権）に違反しないか。また、受給権は相続されるか。",
+        hanji: "憲法25条1項は、すべての国民が健康で文化的な最低限度の生活を営み得るように国政を運営すべきことを国の責務として宣言したにとどまり、直接個々の国民に具体的権利を賦与したものではない。",
+        point: "プログラム規定説の代表判例。また「生活保護受給権は一身専属の権利なので相続されない」。",
+        quiz: "朝日訴訟では、生活保護の受給権は財産的権利であり、原告の死亡後も遺族に相続されると判示した。",
+        ans: false,
+        exp: "生活保護受給権は「一身専属の権利」であり、相続の対象とならず、原告の死亡により訴訟は終了します。",
+        cloze: "生活保護受給権は[[一身専属]]の権利であるから、相続の対象とはならない。",
+        blank: "一身専属",
+        choices: ["一身専属", "財産的", "譲渡可能", "公法上の債権"]
+      },
+      {
+        id: 29, cat: "経済・社会権",
+        title: "堀木訴訟",
+        date: "最大判昭57.7.7（憲法25条・14条）",
+        conclusion: "合憲", conclType: "ok",
+        issue: "障害福祉年金と児童扶養手当の併給禁止規定は、憲法25条および14条に違反するか。",
+        hanji: "憲法25条の規定の趣旨にこたえて具体的にどのような立法措置を講ずるかの選択決定は、立法府の広い裁量にゆだねられており、著しく合理性を欠き明らかに裁量の逸脱・濫用と見ざるをえないような場合を除き合憲である。",
+        point: "25条2項と1項を区別せず一体的に捉え、立法府の広い裁量を認めた（併給禁止は合憲）。",
+        quiz: "堀木訴訟では、憲法25条1項に基づく救貧施策については、裁判所が厳格な基準で合憲性を審査すべきとされた。",
+        ans: false,
+        exp: "25条の具体化は立法府の広い裁量に委ねられ、「著しく合理性を欠き明白に裁量を逸脱・濫用」しない限り合憲としました。",
+        cloze: "堀木訴訟では、併給禁止の立法措置は[[立法府の広い裁量]]に委ねられており、合憲とされた。",
+        blank: "立法府の広い裁量",
+        choices: ["立法府の広い裁量", "厳格な合理性の基準", "地方自治の本旨", "司法の積極的介入"]
+      },
+      {
+        id: 30, cat: "統治・司法",
+        title: "砂川事件",
+        date: "最大判昭34.12.16（憲法9条・81条）",
+        conclusion: "統治行為（合憲）", conclType: "etc",
+        issue: "日米安全保障条約による米軍の駐留は憲法9条に違反するか。また、裁判所は同条約の違憲審査を行えるか。",
+        hanji: "日米安保条約のごとき高度な政治性を有するものは、一見極めて明白に違憲無効であると認められない限りは、裁判所の司法審査権の範囲外のものである。",
+        point: "「一見極めて明白に違憲無効」でない限り司法審査権の範囲外とする、統治行為論の最重要判例。",
+        quiz: "砂川事件では、日米安保条約は高度な政治性を有するため、たとえ一見極めて明白に違憲無効であっても司法審査は及ばないとされた。",
+        ans: false,
+        exp: "「一見極めて明白に違憲無効であると認められない限り」司法審査の範囲外、という留保がついているのがひっかけポイントです。",
+        cloze: "日米安保条約のように高度な政治性を有するものは、[[一見極めて明白]]に違憲無効でない限り司法審査の範囲外である。",
+        blank: "一見極めて明白",
+        choices: ["一見極めて明白", "少しでも疑いがある", "国際法に反する", "国民が反対する"]
+      },
+      {
+        id: 31, cat: "統治・司法",
+        title: "苫米地事件",
+        date: "最大判昭35.6.8（憲法7条・69条）",
+        conclusion: "統治行為（審査外）", conclType: "etc",
+        issue: "衆議院の解散が憲法7条のみによって行われた場合、その解散の効力を裁判所は審査できるか。",
+        hanji: "衆議院の解散は、直接国家統治の基本に関する高度に政治性のある国家行為であり、その有効無効の審査は、裁判所の権限の外にある（内閣と国会、最終的には国民の政治的判断に委ねられる）。",
+        point: "衆議院の解散については、砂川事件のような「一見極めて明白に違憲無効」という留保は付していない点に注意。",
+        quiz: "苫米地事件では、衆議院の解散の有効無効について、裁判所は違憲審査権を行使して判断すべきであるとされた。",
+        ans: false,
+        exp: "高度に政治性のある国家行為（統治行為）として、裁判所の審査権限の外にあると判示しました。",
+        cloze: "衆議院の解散は、直接国家統治の基本に関する[[高度に政治性]]のある国家行為である。",
+        blank: "高度に政治性",
+        choices: ["高度に政治性", "純粋に法律的", "行政裁量", "自律権内部"]
+      },
+      {
+        id: 32, cat: "統治・司法",
+        title: "富山大学事件",
+        date: "最判昭52.3.15（司法権の限界）",
+        conclusion: "一部審査外", conclType: "etc",
+        issue: "国立大学の単位不認定や専攻科修了不認定処分は、司法審査の対象となるか。",
+        hanji: "大学は自律的・包括的な権能を有する部分社会であり、一般市民法秩序と直接の関係を有しない内部的な問題（単位不認定）は司法審査の対象外。ただし専攻科修了不認定は市民法秩序と関連するため審査対象。",
+        point: "「単位不認定＝審査外」「専攻科修了不認定＝審査対象」の区別を問う超頻出判例。",
+        quiz: "富山大学事件では、大学の単位不認定処分は、学生の卒業や資格取得に関わるため司法審査の対象になるとされた。",
+        ans: false,
+        exp: "単位不認定は「一般市民法秩序と直接の関係を有しない内部問題」として司法審査の対象外。修了不認定は対象となります。",
+        cloze: "大学の単位認定のように、[[一般市民法秩序]]と直接の関係を有しない内部問題は司法審査の対象外である。",
+        blank: "一般市民法秩序",
+        choices: ["一般市民法秩序", "大学自治の原則", "教育基本法", "文部科学省令"]
+      },
+      {
+        id: 33, cat: "統治・司法",
+        title: "共産党袴田事件",
+        date: "最判昭63.12.20（部分社会の法理）",
+        conclusion: "審査外（限定審査）", conclType: "etc",
+        issue: "政党が党員を除名した処分について、裁判所はどの範囲まで司法審査できるか。",
+        hanji: "政党の結社としての自主性にかんがみ、党員に対する除名処分は、原則として自律的解決に委ねられ、適正な手続にのっとってされたか否かの審査にとどまる。",
+        point: "処分の「実質的理由」には立ち入らないが、「適正な手続」が守られたかどうかの形式的審査は及ぶ。",
+        quiz: "共産党袴田事件では、政党による党員の除名処分について、裁判所は除名理由の当否まで踏み込んで審査できるとされた。",
+        ans: false,
+        exp: "政党の自律性を尊重し、原則として「一般市民法秩序と直接関わる場合」を除き、手続の適正さの審査にとどまります。",
+        cloze: "政党の除名処分は、一般市民法秩序と直接関わる場合を除き、[[適正な手続]]にのっとってされたかの審査にとどまる。",
+        blank: "適正な手続",
+        choices: ["適正な手続", "党員の過半数賛成", "政治的妥当性", "党規約の合理性"]
+      },
+      {
+        id: 34, cat: "統治・司法",
+        title: "地方議会議員出席停止懲罰判決",
+        date: "最大判令2.11.25（判例変更）",
+        conclusion: "司法審査の対象", conclType: "ok",
+        issue: "地方議会の議員に対する「出席停止」の懲罰は、司法審査の対象となるか。",
+        hanji: "普通地方公共団体の議会の議員に対する出席停止の懲罰は、議会の自律的な権能に基づく措置であっても、議員の権利行使の一時的な制限にほかならず、裁判所の司法審査の対象となる。",
+        point: "昭和35年大法廷判決を変更した超重要・最新系判例。「出席停止」も司法審査の対象に！（除名も当然対象）。",
+        quiz: "令和2年の最高裁大法廷判決は、地方議会議員に対する出席停止の懲罰は議会の内部問題であり、司法審査の対象外であると判示した。",
+        ans: false,
+        exp: "昭和35年判決を変更し、出席停止の懲罰は「司法審査の対象となる」と判断しました。",
+        cloze: "令和2年大法廷判決により、地方議会議員への[[出席停止の懲罰]]は、裁判所の司法審査の対象となると判例変更された。",
+        blank: "出席停止の懲罰",
+        choices: ["出席停止の懲罰", "議事日程の決定", "委員の選任", "会期の延長"]
+      },
+      {
+        id: 35, cat: "統治・司法",
+        title: "警察法改正無効事件",
+        date: "最大判昭37.3.7（議院の自律権）",
+        conclusion: "審査外（有効）", conclType: "etc",
+        issue: "警察法改正案の審議における参議院の議事手続に瑕疵があったとして、法律の無効を裁判所で争えるか。",
+        hanji: "両議院における議事手続に関する事実を審理して、同法の有効無効を判断すべきではない。両議院の自律権を尊重すべきである。",
+        point: "国会内部の議事手続（会期延長の有効性など）は自律権に属し、裁判所は審査できない。",
+        quiz: "警察法改正無効事件では、国会で成立した法律の議事手続に瑕疵がある場合、裁判所はその手続を審理して法律を無効とできるとした。",
+        ans: false,
+        exp: "両議院の自律権を尊重し、裁判所は議事手続に関する事実を審理して法律の有効無効を判断すべきではないとしました。",
+        cloze: "法律の制定における議事手続の瑕疵は、両議院の[[自律権]]に属し、裁判所の審査対象とならない。",
+        blank: "自律権",
+        choices: ["自律権", "統治行為論", "部分社会の法理", "立法裁量"]
+      },
+      {
+        id: 36, cat: "統治・司法",
+        title: "郵便法免責規定違憲判決",
+        date: "最大判平14.9.11（憲法17条）",
+        conclusion: "違憲", conclType: "ng",
+        issue: "書留郵便物の紛失や特別送達の遅延について、国の損害賠償責任を免除・制限していた郵便法の規定は憲法17条に違反するか。",
+        hanji: "郵便業務従事者の故意又は重大な過失によって生じた損害についてまで、国の賠償責任を免除・制限する規定は、立法目的との関連で合理的根拠がなく、憲法17条に違反し無効である。",
+        point: "憲法17条（国家賠償請求権）を根拠に法令を違憲とした貴重な判例。軽過失まで免責するかは別の問題。",
+        quiz: "郵便法免責規定違憲判決では、国の損害賠償責任を免除・制限することは、いかなる場合であっても憲法17条に違反するとされた。",
+        ans: false,
+        exp: "「故意又は重大な過失」による損害まで免責・制限する部分が合理的根拠を欠き違憲とされました。",
+        cloze: "郵便業務従事者の[[故意又は重大な過失]]による損害まで国の賠償責任を免除する規定は憲法17条に違反する。",
+        blank: "故意又は重大な過失",
+        choices: ["故意又は重大な過失", "不可抗力", "軽微な遅延", "第三者の行為"]
+      }
+    ];
+
+    const STORE_KEY = "gyosei_kenpo36_v1";
+    let state = {
+      ratings: {}, // id -> 'ok' | 'warn' | 'bad'
+      quizStats: { correct: 0, total: 0 },
+      wrongIds: []
+    };
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORE_KEY));
+      if (saved && saved.ratings) state = saved;
+    } catch (e) {}
+
+    function save() {
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+      updateHome();
+    }
+
+    // State for views
+    let currentTab = "home";
+    let cardCat = "すべて", cardStatus = "all", cardIdx = 0, cardFlipped = false;
+    let quizCat = "すべて", quizWrongOnly = false, quizIdx = 0, quizAnswered = false, quizLastCorrect = false;
+    let clozeCat = "すべて", clozeIdx = 0, clozeSelected = null;
+    let listCat = "すべて", listOpenId = null;
+
+    function goTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.getElementById("view-" + tab).classList.add("active");
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      window.scrollTo({ top: 0, behavior: "instant" });
+      if (tab === "home") updateHome();
+      if (tab === "cards") renderCard();
+      if (tab === "quiz") renderQuiz();
+      if (tab === "cloze") renderCloze();
+      if (tab === "list") renderList();
+    }
+
+    function updateHome() {
+      const total = CASES.length;
+      let ok = 0, warn = 0, bad = 0;
+      CASES.forEach(c => {
+        const r = state.ratings[c.id];
+        if (r === "ok") ok++;
+        else if (r === "warn") warn++;
+        else if (r === "bad") bad++;
+      });
+      document.getElementById("statOk").textContent = ok;
+      document.getElementById("statWarn").textContent = warn;
+      document.getElementById("statBad").textContent = bad;
+      document.getElementById("pbOk").style.width = (ok / total * 100) + "%";
+      document.getElementById("pbWarn").style.width = (warn / total * 100) + "%";
+      document.getElementById("pbBad").style.width = (bad / total * 100) + "%";
+      const pct = Math.round(ok / total * 100);
+      document.getElementById("progressText").textContent = `習得率 ${pct}%（${ok} / ${total}）`;
+      const qs = state.quizStats;
+      const qPct = qs.total > 0 ? Math.round(qs.correct / qs.total * 100) + "%" : "-";
+      document.getElementById("quizAccText").textContent = `${qPct} （${qs.correct} / ${qs.total}）`;
+    }
+
+    function renderCatChips(containerId, activeCat, onSelect) {
+      const el = document.getElementById(containerId);
+      el.innerHTML = CATS.map(c =>
+        `<button class="chip ${c === activeCat ? 'active' : ''}" onclick="${onSelect}('${c}')">${c}</button>`
+      ).join("");
+    }
+
+    function conclBadge(c) {
+      const cls = c.conclType === "ok" ? "concl-ok" : c.conclType === "ng" ? "concl-ng" : "concl-etc";
+      return `<span class="badge ${cls}">${c.conclusion}</span>`;
+    }
+
+    // ---------- CARDS ----------
+    function setCardCat(c) { cardCat = c; cardIdx = 0; cardFlipped = false; renderCard(); }
+    function setCardStatusFilter(s) {
+      cardStatus = s; cardIdx = 0; cardFlipped = false;
+      ["all", "unseen", "warn", "ok"].forEach(k => {
+        const id = k === "all" ? "cardFilterAll" : k === "unseen" ? "cardFilterUn" : k === "warn" ? "cardFilterWarn" : "cardFilterOk";
+        document.getElementById(id).classList.toggle("active", k === s);
+      });
+      renderCard();
+    }
+    function getFilteredCards() {
+      return CASES.filter(c => {
+        if (cardCat !== "すべて" && c.cat !== cardCat) return false;
+        const r = state.ratings[c.id];
+        if (cardStatus === "unseen") return !r || r === "bad";
+        if (cardStatus === "warn") return r === "warn";
+        if (cardStatus === "ok") return r === "ok";
+        return true;
+      });
+    }
+    function rateCard(id, r) {
+      state.ratings[id] = r;
+      save();
+      renderCard();
+    }
+    function moveCard(delta) {
+      const list = getFilteredCards();
+      if (!list.length) return;
+      cardIdx = (cardIdx + delta + list.length) % list.length;
+      cardFlipped = false;
+      renderCard();
+    }
+    function renderCard() {
+      renderCatChips("cardCats", cardCat, "setCardCat");
+      const list = getFilteredCards();
+      const box = document.getElementById("cardContainer");
+      if (!list.length) {
+        box.innerHTML = `<div class="card empty-msg">該当する判例がありません。<br/>フィルターを切り替えてください。</div>`;
+        return;
+      }
+      if (cardIdx >= list.length) cardIdx = 0;
+      const c = list[cardIdx];
+      const r = state.ratings[c.id] || "";
+
+      box.innerHTML = `
+        <div class="card flash-card">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div><span class="badge">${c.cat}</span>${cardFlipped ? conclBadge(c) : ''}</div>
+              <span style="font-size:12px;color:var(--muted);font-weight:700;">${cardIdx + 1} / ${list.length}</span>
+            </div>
+            <div class="case-title">${c.title}</div>
+            <div class="case-date">${c.date}</div>
+
+            <div class="section-box">
+              <div class="section-label">争点</div>
+              ${c.issue}
+            </div>
+
+            ${cardFlipped ? `
+              <div class="section-box hanji">
+                <div class="section-label">判旨（一次情報ベース要約）</div>
+                ${c.hanji}
+              </div>
+              <div class="section-box trap">
+                <div class="section-label">試験の急所・ひっかけ</div>
+                ${c.point}
+              </div>
+            ` : `
+              <div style="text-align:center;padding:24px 10px;">
+                <button class="btn btn-primary" onclick="cardFlipped=true;renderCard();">結論・判旨を見る</button>
+              </div>
+            `}
+          </div>
+
+          <div>
+            ${cardFlipped ? `
+              <div class="btn-row-3">
+                <button class="rate-btn bad ${r === 'bad' ? 'selected' : ''}" onclick="rateCard(${c.id},'bad')">苦手</button>
+                <button class="rate-btn warn ${r === 'warn' ? 'selected' : ''}" onclick="rateCard(${c.id},'warn')">あやふや</button>
+                <button class="rate-btn ok ${r === 'ok' ? 'selected' : ''}" onclick="rateCard(${c.id},'ok')">完璧</button>
+              </div>
+            ` : ''}
+            <div class="btn-row">
+              <button class="btn btn-outline" onclick="moveCard(-1)">← 前へ</button>
+              <button class="btn btn-outline" onclick="moveCard(1)">次へ →</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ---------- QUIZ ----------
+    function setQuizCat(c) { quizCat = c; quizIdx = 0; quizAnswered = false; renderQuiz(); }
+    function toggleQuizWrongOnly() {
+      quizWrongOnly = !quizWrongOnly;
+      quizIdx = 0;
+      quizAnswered = false;
+      document.getElementById("quizWrongOnlyBtn").textContent = "間違いのみ：" + (quizWrongOnly ? "ON" : "OFF");
+      renderQuiz();
+    }
+    function startWeakQuiz() {
+      quizWrongOnly = true;
+      quizCat = "すべて";
+      quizIdx = 0;
+      quizAnswered = false;
+      document.getElementById("quizWrongOnlyBtn").textContent = "間違いのみ：ON";
+      goTab("quiz");
+    }
+    function getFilteredQuiz() {
+      return CASES.filter(c => {
+        if (quizCat !== "すべて" && c.cat !== quizCat) return false;
+        if (quizWrongOnly) return state.wrongIds.includes(c.id) || state.ratings[c.id] === "bad";
+        return true;
+      });
+    }
+    function answerQuiz(userAns) {
+      const list = getFilteredQuiz();
+      const c = list[quizIdx];
+      const ok = userAns === c.ans;
+      quizAnswered = true;
+      quizLastCorrect = ok;
+      state.quizStats.total++;
+      if (ok) {
+        state.quizStats.correct++;
+        state.wrongIds = state.wrongIds.filter(x => x !== c.id);
+      } else {
+        if (!state.wrongIds.includes(c.id)) state.wrongIds.push(c.id);
+      }
+      save();
+      renderQuiz();
+    }
+    function nextQuiz() {
+      const list = getFilteredQuiz();
+      if (!list.length) return;
+      quizIdx = (quizIdx + 1) % list.length;
+      quizAnswered = false;
+      renderQuiz();
+    }
+    function renderQuiz() {
+      renderCatChips("quizCats", quizCat, "setQuizCat");
+      const list = getFilteredQuiz();
+      const box = document.getElementById("quizContainer");
+      const counter = document.getElementById("quizCounter");
+      if (!list.length) {
+        counter.textContent = "0 / 0";
+        box.innerHTML = `<div class="card empty-msg">該当する問題がありません。<br/>（間違いゼロです！）</div>`;
+        return;
+      }
+      if (quizIdx >= list.length) quizIdx = 0;
+      const c = list[quizIdx];
+      counter.textContent = `${quizIdx + 1} / ${list.length}`;
+
+      box.innerHTML = `
+        <div class="card">
+          <div><span class="badge">${c.cat}</span><span class="badge" style="background:#f1f5f9;color:var(--muted);">${c.title}</span></div>
+          <div class="quiz-stmt">${c.quiz}</div>
+
+          ${!quizAnswered ? `
+            <div class="btn-row">
+              <button class="ox-btn o" onclick="answerQuiz(true)">○ 正しい</button>
+              <button class="ox-btn x" onclick="answerQuiz(false)">× 誤り</button>
+            </div>
+          ` : `
+            <div class="result-banner ${quizLastCorrect ? 'correct' : 'wrong'}">
+              ${quizLastCorrect ? '⭕ 正解！' : '❌ 不正解'}（答え：${c.ans ? '○' : '×'}）
+            </div>
+            <div class="section-box">
+              <div class="section-label">解説</div>
+              ${c.exp}
+            </div>
+            <div class="section-box hanji">
+              <div class="section-label">判旨</div>
+              ${c.hanji}
+            </div>
+            <button class="btn btn-primary" style="margin-top:10px;" onclick="nextQuiz()">次の問題へ →</button>
+          `}
+        </div>
+      `;
+    }
+
+    // ---------- CLOZE ----------
+    function setClozeCat(c) { clozeCat = c; clozeIdx = 0; clozeSelected = null; renderCloze(); }
+    function getFilteredCloze() {
+      return CASES.filter(c => clozeCat === "すべて" || c.cat === clozeCat);
+    }
+    function pickCloze(val) {
+      if (clozeSelected !== null) return;
+      clozeSelected = val;
+      renderCloze();
+    }
+    function nextCloze() {
+      const list = getFilteredCloze();
+      clozeIdx = (clozeIdx + 1) % list.length;
+      clozeSelected = null;
+      renderCloze();
+    }
+    function renderCloze() {
+      renderCatChips("clozeCats", clozeCat, "setClozeCat");
+      const list = getFilteredCloze();
+      if (clozeIdx >= list.length) clozeIdx = 0;
+      const c = list[clozeIdx];
+      document.getElementById("clozeCounter").textContent = `${clozeIdx + 1} / ${list.length}`;
+
+      const filledHtml = c.cloze.replace(/\[\[(.*?)\]\]/g, (_, word) => {
+        if (clozeSelected !== null) return `<span class="blank revealed">${word}</span>`;
+        return `<span class="blank">   </span>`;
+      });
+
+      const choices = [...c.choices];
+      document.getElementById("clozeContainer").innerHTML = `
+        <div class="card">
+          <div><span class="badge">${c.cat}</span>${conclBadge(c)}</div>
+          <div class="case-title" style="font-size:17px;">${c.title}</div>
+          <div class="case-date">${c.date}</div>
+          <div class="cloze-text">${filledHtml}</div>
+
+          <div>
+            ${choices.map(ch => {
+              let cls = "choice-btn";
+              if (clozeSelected !== null) {
+                if (ch === c.blank) cls += " correct";
+                else if (ch === clozeSelected) cls += " wrong";
+              }
+              const safe = ch.replace(/'/g, "\\'");
+              return `<button class="${cls}" onclick="pickCloze('${safe}')">${ch}</button>`;
+            }).join("")}
+          </div>
+
+          ${clozeSelected !== null ? `
+            <div class="result-banner ${clozeSelected === c.blank ? 'correct' : 'wrong'}">
+              ${clozeSelected === c.blank ? '⭕ 正解！' : '❌ 不正解'}（正解：${c.blank}）
+            </div>
+            <button class="btn btn-primary" onclick="nextCloze()">次の問題へ →</button>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    // ---------- LIST ----------
+    function setListCat(c) { listCat = c; renderList(); }
+    function toggleListDetail(id) {
+      listOpenId = (listOpenId === id) ? null : id;
+      renderList();
+    }
+    function renderList() {
+      renderCatChips("listCats", listCat, "setListCat");
+      const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+      const filtered = CASES.filter(c => {
+        if (listCat !== "すべて" && c.cat !== listCat) return false;
+        if (!q) return true;
+        return (c.title + c.date + c.issue + c.hanji + c.point + c.cat).toLowerCase().includes(q);
+      });
+      document.getElementById("listCount").textContent = `${filtered.length}件表示中`;
+      const box = document.getElementById("listContainer");
+      if (!filtered.length) {
+        box.innerHTML = `<div class="empty-msg">該当する判例がありません。</div>`;
+        return;
+      }
+      box.innerHTML = filtered.map(c => {
+        const r = state.ratings[c.id] || "";
+        const open = listOpenId === c.id;
+        return `
+          <div class="list-item" onclick="toggleListDetail(${c.id})">
+            <div class="list-item-head">
+              <div>
+                <div style="margin-bottom:3px;"><span class="badge">${c.cat}</span>${conclBadge(c)}</div>
+                <div class="list-item-title">${c.id}. ${c.title}</div>
+              </div>
+              <span class="status-dot ${r}"></span>
+            </div>
+            ${open ? `
+              <div class="list-detail" onclick="event.stopPropagation()">
+                <div class="case-date">${c.date}</div>
+                <div class="section-box"><div class="section-label">争点</div>${c.issue}</div>
+                <div class="section-box hanji"><div class="section-label">判旨</div>${c.hanji}</div>
+                <div class="section-box trap"><div class="section-label">試験の急所</div>${c.point}</div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function resetAll() {
+      if (!confirm("学習履歴・クイズ成績をすべてリセットしますか？")) return;
+      state = { ratings: {}, quizStats: { correct: 0, total: 0 }, wrongIds: [] };
+      save();
+      alert("リセットしました。");
+    }
+
+    updateHome();
+  </script>
+</body>
+</html>
